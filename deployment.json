@@ -1,0 +1,1105 @@
+{
+  "network": "Arbitrum Sepolia (421614)",
+  "explorer": "https://sepolia.arbiscan.io",
+  "deployedAt": "2026-12-01T18:17:54.121Z",
+  "deployer": "0xbcFe81358b53f7d9Bf2A5eF6c0D03B7f447651A1",
+  "contracts": {
+    "MilestoneVault": "0x704F877130F504A45881cE494777356fEb78d30C",
+    "MockUSDG": "0x9B181dC854E9670016ab3443446aa80D4435D6dC",
+    "DemoCounter": "0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB"
+  },
+  "beneficiaries": {
+    "B1": "0x04883157fd9A18E079deE53A7Dc9E95D145bD6e4",
+    "B2": "0x574Ef6FF4477abfD2FE85C8E4FAcE0E72B32a491",
+    "B3": "0x1E5c71f68C4CE017b4186B3ce261978e9a311c03"
+  },
+  "abis": {
+    "MilestoneVault": [
+      {
+        "inputs": [],
+        "name": "AlreadySettled",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "DeadlineNotPassed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "InvalidMilestone",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "KpiNotMet",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotVerifier",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "TransferFailed",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "funder",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "beneficiary",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "totalFunded",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "string",
+            "name": "title",
+            "type": "string"
+          }
+        ],
+        "name": "GrantCreated",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "verifier",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "bytes32",
+            "name": "evidenceHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "MilestoneAttested",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "funder",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "TrancheRefunded",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "beneficiary",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "TrancheReleased",
+        "type": "event"
+      },
+      {
+        "inputs": [],
+        "name": "KPI_ATTESTATION",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "KPI_BALANCE",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "KPI_CONTRACT_CALLS",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "KPI_TIMELOCK",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "evidenceHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "attest",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          }
+        ],
+        "name": "checkKpi",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "beneficiary",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "internalType": "string",
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint256",
+                "name": "amount",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint8",
+                "name": "kpiType",
+                "type": "uint8"
+              },
+              {
+                "internalType": "uint256",
+                "name": "target",
+                "type": "uint256"
+              },
+              {
+                "internalType": "address",
+                "name": "kpiContract",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "verifier",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+              },
+              {
+                "internalType": "string",
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "internalType": "struct MilestoneVault.MilestoneInput[]",
+            "name": "inputs",
+            "type": "tuple[]"
+          }
+        ],
+        "name": "createGrant",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          }
+        ],
+        "name": "getGrant",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "funder",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "beneficiary",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalFunded",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalReleased",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalRefunded",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestones",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          }
+        ],
+        "name": "getMilestone",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint8",
+            "name": "kpiType",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint256",
+            "name": "target",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "kpiContract",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "verifier",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "internalType": "bool",
+            "name": "attested",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "released",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "evidenceHash",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "string",
+            "name": "label",
+            "type": "string"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "grantCount",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "name": "grants",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "funder",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "beneficiary",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalFunded",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalReleased",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "totalRefunded",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "description",
+            "type": "string"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          }
+        ],
+        "name": "milestoneCount",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          }
+        ],
+        "name": "refundTranche",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "grantId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "milestoneIndex",
+            "type": "uint256"
+          }
+        ],
+        "name": "releaseTranche",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ],
+    "MockUSDG": [
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "value",
+            "type": "uint256"
+          }
+        ],
+        "name": "Approval",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "value",
+            "type": "uint256"
+          }
+        ],
+        "name": "Transfer",
+        "type": "event"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "allowance",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "approve",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "balanceOf",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "decimals",
+        "outputs": [
+          {
+            "internalType": "uint8",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "mint",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "name",
+        "outputs": [
+          {
+            "internalType": "string",
+            "name": "",
+            "type": "string"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "symbol",
+        "outputs": [
+          {
+            "internalType": "string",
+            "name": "",
+            "type": "string"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "totalSupply",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "transfer",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "transferFrom",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ],
+    "DemoCounter": [
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "by",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "newCount",
+            "type": "uint256"
+          }
+        ],
+        "name": "Incremented",
+        "type": "event"
+      },
+      {
+        "inputs": [],
+        "name": "count",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "increment",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "n",
+            "type": "uint256"
+          }
+        ],
+        "name": "incrementBy",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ]
+  },
+  "txs": [
+    {
+      "label": "deploy MockUSDG",
+      "hash": "0x905f40c304fc3823223aabd179409c756bac9afdf9fd54e213cb93c37754619f",
+      "block": 334241583,
+      "url": "https://sepolia.arbiscan.io/tx/0x905f40c304fc3823223aabd179409c756bac9afdf9fd54e213cb93c37754619f"
+    },
+    {
+      "label": "deploy DemoCounter",
+      "hash": "0xdb279f63fcf6da4b2e5c52ff358155971831854e0fcfa7e681ab49583975eb97",
+      "block": 334241588,
+      "url": "https://sepolia.arbiscan.io/tx/0xdb279f63fcf6da4b2e5c52ff358155971831854e0fcfa7e681ab49583975eb97"
+    },
+    {
+      "label": "deploy MilestoneVault",
+      "hash": "0x7352f5774ba5ec22b9bbfe81db6e0b304b5c4e891709f0d530b1d1770fc2e656",
+      "block": 334241591,
+      "url": "https://sepolia.arbiscan.io/tx/0x7352f5774ba5ec22b9bbfe81db6e0b304b5c4e891709f0d530b1d1770fc2e656"
+    },
+    {
+      "label": "mint 100k mUSDG to funder",
+      "hash": "0xb620bed04220ebb171a74c01249335f7021e6a7bede74568127be357cf2c4775",
+      "block": 334241597,
+      "url": "https://sepolia.arbiscan.io/tx/0xb620bed04220ebb171a74c01249335f7021e6a7bede74568127be357cf2c4775"
+    },
+    {
+      "label": "approve vault",
+      "hash": "0xc3f21bc8266c69c5332733e4469be8a4d4de3f99e51710a31db21790f709fe69",
+      "block": 334241600,
+      "url": "https://sepolia.arbiscan.io/tx/0xc3f21bc8266c69c5332733e4469be8a4d4de3f99e51710a31db21790f709fe69"
+    },
+    {
+      "label": "mint 500 mUSDG to B1 (balance KPI)",
+      "hash": "0x937893bd224d14e8189d0ea3fec4b3be423bd4aeec14bcc5bda7d3700ff4460e",
+      "block": 334241604,
+      "url": "https://sepolia.arbiscan.io/tx/0x937893bd224d14e8189d0ea3fec4b3be423bd4aeec14bcc5bda7d3700ff4460e"
+    },
+    {
+      "label": "create Grant 0",
+      "hash": "0x7776797b9cc42f1309253fc166c9cf1b71bcc61410fea176df888948d660ca5d",
+      "block": 334241608,
+      "url": "https://sepolia.arbiscan.io/tx/0x7776797b9cc42f1309253fc166c9cf1b71bcc61410fea176df888948d660ca5d"
+    },
+    {
+      "label": "release G0 M0 (timelock)",
+      "hash": "0xf4415d2ae566f69ab89790987ba52fabce3adafca7fce2479817355d568d4ba8",
+      "block": 334241614,
+      "url": "https://sepolia.arbiscan.io/tx/0xf4415d2ae566f69ab89790987ba52fabce3adafca7fce2479817355d568d4ba8"
+    },
+    {
+      "label": "release G0 M1 (balance KPI)",
+      "hash": "0x8692d5c43d23e0c2c19d9660bc31e2804ef07715a37e7c230b354dc3b3a2db18",
+      "block": 334241619,
+      "url": "https://sepolia.arbiscan.io/tx/0x8692d5c43d23e0c2c19d9660bc31e2804ef07715a37e7c230b354dc3b3a2db18"
+    },
+    {
+      "label": "attest G0 M2",
+      "hash": "0xac4a07c5493808246a2e785bf77c539f975bdc2c987093dfec971aca30403b6e",
+      "block": 334241623,
+      "url": "https://sepolia.arbiscan.io/tx/0xac4a07c5493808246a2e785bf77c539f975bdc2c987093dfec971aca30403b6e"
+    },
+    {
+      "label": "release G0 M2 (attestation)",
+      "hash": "0xe96b02bd106a2d408b98642e8b9f91c6019617fc0fa1aa7300e7a9db524eb37a",
+      "block": 334241629,
+      "url": "https://sepolia.arbiscan.io/tx/0xe96b02bd106a2d408b98642e8b9f91c6019617fc0fa1aa7300e7a9db524eb37a"
+    },
+    {
+      "label": "create Grant 1",
+      "hash": "0xdca07a3a3137c77a05241b2d4100e9f5ed4fcd9d975afb15198eab7738f691cb",
+      "block": 334241634,
+      "url": "https://sepolia.arbiscan.io/tx/0xdca07a3a3137c77a05241b2d4100e9f5ed4fcd9d975afb15198eab7738f691cb"
+    },
+    {
+      "label": "counter increment x1",
+      "hash": "0x8f574dedf6fb9ae6432d0c61296515d63acfa3b604deeb4e25049e3adf32b2fc",
+      "block": 334241638,
+      "url": "https://sepolia.arbiscan.io/tx/0x8f574dedf6fb9ae6432d0c61296515d63acfa3b604deeb4e25049e3adf32b2fc"
+    },
+    {
+      "label": "counter increment x1",
+      "hash": "0xda13c9e56c53a4f1bd3aa47a3ecc20cc3db2759ac43c069f0e2f06d159473b33",
+      "block": 334241642,
+      "url": "https://sepolia.arbiscan.io/tx/0xda13c9e56c53a4f1bd3aa47a3ecc20cc3db2759ac43c069f0e2f06d159473b33"
+    },
+    {
+      "label": "counter incrementBy 23",
+      "hash": "0x753ad42a81a6d2fea112ae8c6c6b4dbf6e2e2bae8b41aa3b3c0741d37be5c859",
+      "block": 334241647,
+      "url": "https://sepolia.arbiscan.io/tx/0x753ad42a81a6d2fea112ae8c6c6b4dbf6e2e2bae8b41aa3b3c0741d37be5c859"
+    },
+    {
+      "label": "release G1 M0 (calls KPI)",
+      "hash": "0x05b1cb43d815700485a39b3a039f2c27ab22f581a02b6326e9a22443d8dc7596",
+      "block": 334241650,
+      "url": "https://sepolia.arbiscan.io/tx/0x05b1cb43d815700485a39b3a039f2c27ab22f581a02b6326e9a22443d8dc7596"
+    },
+    {
+      "label": "create Grant 2",
+      "hash": "0xc16aaccf6e8db65dd260995e371d0b31e2949b4a96a7d49848c1dbd9d944ee1e",
+      "block": 334241652,
+      "url": "https://sepolia.arbiscan.io/tx/0xc16aaccf6e8db65dd260995e371d0b31e2949b4a96a7d49848c1dbd9d944ee1e"
+    },
+    {
+      "label": "refund G2 M0 (expired)",
+      "hash": "0xa70afbefbc5b2eca9ca1c22fe1d78cc5a4e47ea2eb92c83e0230be6dd3621270",
+      "block": 334241815,
+      "url": "https://sepolia.arbiscan.io/tx/0xa70afbefbc5b2eca9ca1c22fe1d78cc5a4e47ea2eb92c83e0230be6dd3621270"
+    }
+  ],
+  "state": [
+    {
+      "id": 0,
+      "title": "Open House Builder Grant",
+      "funder": "0xbcFe81358b53f7d9Bf2A5eF6c0D03B7f447651A1",
+      "beneficiary": "0x04883157fd9A18E079deE53A7Dc9E95D145bD6e4",
+      "funded": "10000.0",
+      "released": "10000.0",
+      "refunded": "0.0",
+      "milestones": [
+        {
+          "label": "Kickoff tranche",
+          "kpiType": 0,
+          "amount": "2000.0",
+          "released": true,
+          "refunded": false,
+          "kpiMet": true
+        },
+        {
+          "label": "Treasury buffer >= 500 mUSDG",
+          "kpiType": 1,
+          "amount": "3000.0",
+          "released": true,
+          "refunded": false,
+          "kpiMet": true
+        },
+        {
+          "label": "Mainnet launch + public docs",
+          "kpiType": 3,
+          "amount": "5000.0",
+          "released": true,
+          "refunded": false,
+          "kpiMet": true
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "DeFi Liquidity Sprint",
+      "funder": "0xbcFe81358b53f7d9Bf2A5eF6c0D03B7f447651A1",
+      "beneficiary": "0x574Ef6FF4477abfD2FE85C8E4FAcE0E72B32a491",
+      "funded": "10000.0",
+      "released": "4000.0",
+      "refunded": "0.0",
+      "milestones": [
+        {
+          "label": "25 product actions",
+          "kpiType": 2,
+          "amount": "4000.0",
+          "released": true,
+          "refunded": false,
+          "kpiMet": true
+        },
+        {
+          "label": "Liquidity buffer >= 10,000 mUSDG",
+          "kpiType": 1,
+          "amount": "6000.0",
+          "released": false,
+          "refunded": false,
+          "kpiMet": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Gaming SDK Grant",
+      "funder": "0xbcFe81358b53f7d9Bf2A5eF6c0D03B7f447651A1",
+      "beneficiary": "0x1E5c71f68C4CE017b4186B3ce261978e9a311c03",
+      "funded": "1500.0",
+      "released": "0.0",
+      "refunded": "1500.0",
+      "milestones": [
+        {
+          "label": "SDK v1 shipped (missed)",
+          "kpiType": 0,
+          "amount": "1500.0",
+          "released": false,
+          "refunded": true,
+          "kpiMet": false
+        }
+      ]
+    }
+  ]
+}
