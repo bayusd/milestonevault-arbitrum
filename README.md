@@ -9,6 +9,7 @@ Built for **Arbitrum Open House Dubai** (and São Paulo-ready).
 ## Live demo
 
 - **Dashboard:** https://bayusd.github.io/milestonevault-arbitrum/ (reads live Arbitrum Sepolia state)
+- **Demo video (91s):** https://bayusd.github.io/milestonevault-arbitrum/milestonevault-demo.mp4
 - **Network:** Arbitrum Sepolia (chain 421614) — testnet demo; `mUSDG` is a mock token with no value
 
 ## Contracts (Arbitrum Sepolia)
