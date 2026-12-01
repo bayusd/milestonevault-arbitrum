@@ -19,6 +19,8 @@ Built for **Arbitrum Open House Dubai** (and São Paulo-ready).
 | MockUSDG (testnet demo token) | [`0x9B181dC854E9670016ab3443446aa80D4435D6dC`](https://sepolia.arbiscan.io/address/0x9B181dC854E9670016ab3443446aa80D4435D6dC) |
 | DemoCounter (KPI target stand-in) | [`0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB`](https://sepolia.arbiscan.io/address/0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB) |
 
+All three contracts are **source-verified (exact match)** on [Sourcify](https://repo.sourcify.dev/421614/0x704F877130F504A45881cE494777356fEb78d30C) — read the exact deployed source there or in `contracts/`.
+
 ## KPI types
 
 | Type | Meaning | Trust model |
