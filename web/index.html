@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MilestoneVault — Grants that release themselves | Arbitrum Sepolia</title>
+<meta name="description" content="Milestone escrow with verifiable KPIs on Arbitrum. Fund once, prove on-chain, tranches release themselves.">
+<script src="ethers.min.js"></script>
+<style>
+:root{
+  --navy:#0E1A2B; --navy2:#12263D; --blue:#28A0F0; --blue-dark:#1B7FC4; --cyan:#5CC8FF;
+  --ink:#0E1A2B; --muted:#5B6B7F; --line:#E2E8F0; --bg:#F4F7FB; --card:#FFFFFF;
+  --green:#0E9F6E; --green-bg:#E6F7F0; --amber:#B7791F; --amber-bg:#FEF6E0;
+  --red:#D64545; --red-bg:#FDECEC; --grey-bg:#EEF2F7; --radius:16px;
+  --shadow:0 10px 30px rgba(14,26,43,.08),0 2px 8px rgba(14,26,43,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+/* Header */
+.topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.08)}
+.topbar-in{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#0E6BB8);display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;box-shadow:0 6px 16px rgba(40,160,240,.4)}
+.logo-name{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.logo-name span{color:var(--cyan)}
+.top-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600}
+.badge-net{background:rgba(40,160,240,.16);color:#BFE4FF;border:1px solid rgba(40,160,240,.35)}
+.dot{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.btn{appearance:none;border:0;cursor:pointer;font-weight:700;border-radius:11px;padding:10px 18px;font-size:14px;transition:.15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue-dark)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:9px}
+/* Hero */
+.hero{background:radial-gradient(900px 420px at 85% -10%,rgba(40,160,240,.35),transparent 60%),linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:56px 0 44px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero p.lede{font-size:clamp(15.5px,2vw,18.5px);color:#C7D6E8;max-width:680px;margin:0 0 26px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-ctas .btn{padding:12px 22px}
+.btn-white{background:#fff;color:var(--navy)}
+.btn-outline-w{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.hero-note{margin-top:18px;font-size:13px;color:#8FA6BF}
+/* Stats */
+.stats{margin-top:-30px;position:relative;z-index:5}
+.stats-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;border:1px solid var(--line)}
+.stat .k{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:clamp(20px,2.6vw,27px);font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.stat .v small{font-size:13px;font-weight:600;color:var(--muted)}
+.stat .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.live-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--green);background:var(--green-bg);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+/* Sections */
+section{padding:44px 0 8px;scroll-margin-top:86px}
+.sec-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.sec-head h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.02em;margin:0}
+.sec-head p{color:var(--muted);margin:4px 0 0;max-width:640px}
+.sec-head .spacer{margin-left:auto}
+/* Grant cards */
+.grants{display:grid;gap:22px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.gcard-top{padding:24px 26px 18px;border-bottom:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap}
+.gcard-top .main{flex:1;min-width:260px}
+.gid{font-size:11.5px;font-weight:800;letter-spacing:.09em;color:var(--blue-dark);text-transform:uppercase}
+.gcard h3{font-size:21px;margin:5px 0 6px;letter-spacing:-.015em}
+.gdesc{color:var(--muted);font-size:14.5px;max-width:640px}
+.parties{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}
+.party .pk{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.party .pv{font-size:13.5px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.amounts{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.amt{text-align:right}
+.amt .ak{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.amt .av{font-size:19px;font-weight:800}
+.amt .av small{font-size:12px;color:var(--muted);font-weight:600}
+.progress-wrap{padding:16px 26px 4px}
+.progress-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.bar{height:10px;border-radius:999px;background:var(--grey-bg);overflow:hidden;display:flex}
+.bar .fill-rel{background:linear-gradient(90deg,var(--blue),var(--cyan));height:100%}
+.bar .fill-ref{background:#CBD5E1;height:100%}
+.bar-mini{height:7px;border-radius:999px;background:var(--grey-bg);overflow:hidden;margin-top:6px}
+.bar-mini .fill{background:linear-gradient(90deg,var(--blue),var(--cyan));height:100%}
+/* Milestones */
+.ms-list{padding:10px 14px 16px}
+.ms{border:1px solid var(--line);border-radius:13px;padding:15px 17px;margin:10px 12px;background:#FBFCFE}
+.ms-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ms-label{font-weight:700;font-size:15px}
+.ms-amt{margin-left:auto;font-weight:800;font-size:16px}
+.ms-amt small{color:var(--muted);font-weight:600;font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip-released{background:var(--green-bg);color:#067A55}
+.chip-releasable{background:#E3F0FE;color:#1463A8}
+.chip-pending{background:var(--amber-bg);color:#8A5D0B}
+.chip-refunded{background:var(--grey-bg);color:#475569}
+.chip-expired{background:var(--red-bg);color:#B02A2A}
+.kpi-badge{display:inline-flex;padding:3px 9px;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.05em;background:var(--navy);color:#fff}
+.kpi-badge.b1{background:#1463A8}.kpi-badge.b2{background:#6D4AC8}.kpi-badge.b3{background:#0E7A6B}.kpi-badge.b0{background:#475569}
+.kpi-desc{font-size:13.5px;color:#334155;margin-top:7px}
+.kpi-desc b{color:var(--ink)}
+.ms-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.ms-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.hint{font-size:12.5px;color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+/* Try it */
+.try-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px}
+.panel h3{margin:0 0 6px;font-size:18px}
+.panel p{color:var(--muted);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;font-size:14px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(40,160,240,.35);border-color:var(--blue)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ms-form{border:1px dashed #CBD5E1;border-radius:12px;padding:14px 16px;margin-top:14px;background:#FBFCFE}
+.ms-form .fh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13.5px}
+.tx-status{font-size:13px;margin-top:12px;padding:11px 14px;border-radius:10px;display:none}
+.tx-status.show{display:block}
+.tx-pending{background:var(--amber-bg);color:#7A520A}
+.tx-ok{background:var(--green-bg);color:#067A55}
+.tx-err{background:var(--red-bg);color:#9B2222}
+.wallet-line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px;background:var(--grey-bg);padding:11px 14px;border-radius:10px;margin-bottom:6px}
+/* How it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.step .num{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#0E6BB8);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;margin-bottom:13px}
+.step h3{margin:0 0 7px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);font-size:14px}
+th{text-align:left;background:var(--navy);color:#fff;padding:12px 16px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#FBFCFE}
+.tx-hash{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+/* Banner / skeleton */
+.banner{display:none;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;align-items:center;gap:14px;flex-wrap:wrap}
+.banner.show{display:flex}
+.banner-err{background:var(--red-bg);border:1px solid #F3B4B4;color:#7F1D1D}
+.skel{border-radius:10px;background:linear-gradient(90deg,#EDF2F7 25%,#F8FAFC 50%,#EDF2F7 75%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.loading-note{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px;padding:8px 0}
+.spinner{width:18px;height:18px;border-radius:50%;border:3px solid #DCE6F2;border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Footer */
+footer{background:var(--navy);color:#C7D6E8;margin-top:56px;padding:42px 0 34px}
+footer h4{color:#fff;margin:0 0 12px;font-size:15px}
+.foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+footer a{color:var(--cyan)}
+.foot-addr{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.foot-line{font-size:13px;margin:6px 0}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:18px;font-size:12.5px;color:#8FA6BF;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){
+  .stats-card{grid-template-columns:repeat(2,1fr)}
+  .try-grid,.steps,.foot-grid{grid-template-columns:1fr}
+  .amt{text-align:left}
+  .frow3{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  th,td{padding:10px 11px}
+  .proof-table .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="logo">
+      <div class="logo-mark">M</div>
+      <div class="logo-name">Milestone<span>Vault</span></div>
+    </div>
+    <div class="top-actions">
+      <span class="badge badge-net"><span class="dot"></span> Arbitrum Sepolia</span>
+      <span class="badge" id="rpcBadge" style="background:rgba(255,255,255,.08);color:#C7D6E8;border:1px solid rgba(255,255,255,.15)">RPC: connecting…</span>
+      <button class="btn btn-primary" id="connectBtn">Connect Wallet</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Grants that <em>release themselves</em></h1>
+    <p class="lede">Milestone escrow with verifiable KPIs on Arbitrum. A funder locks the full grant once — each tranche pays out automatically when its on-chain proof checks out, and refunds itself if the deadline passes unmet.</p>
+    <div class="hero-ctas">
+      <a href="#grants" class="btn btn-white">View live grants</a>
+      <a href="#try" class="btn btn-outline-w">Try the demo</a>
+      <a href="#proof" class="btn btn-outline-w">On-chain proof</a>
+    </div>
+    <div class="hero-note">Every number on this page is read live from Arbitrum Sepolia in your browser. Testnet demo — mUSDG is a mock token with no value.</div>
+  </div>
+</div>
+
+<div class="wrap stats">
+  <div class="stats-card" id="statsCard">
+    <div class="stat"><span class="live-tag">● LIVE FROM CHAIN</span><div class="k">Total grants</div><div class="v" id="stGrants">—</div><div class="sub">created on-chain</div></div>
+    <div class="stat"><div class="k">Total funded</div><div class="v" id="stFunded">—</div><div class="sub">mUSDG escrowed</div></div>
+    <div class="stat"><div class="k">Total released</div><div class="v" id="stReleased">—</div><div class="sub">to beneficiaries</div></div>
+    <div class="stat"><div class="k">Total refunded</div><div class="v" id="stRefunded">—</div><div class="sub">to funders</div></div>
+    <div class="stat"><div class="k">Vault contract</div><div class="v" style="font-size:16px;padding-top:5px"><a href="https://sepolia.arbiscan.io/address/0x704F877130F504A45881cE494777356fEb78d30C" target="_blank" rel="noopener">0x704F…d30C ↗</a></div><div class="sub">MilestoneVault on Arbiscan</div></div>
+  </div>
+  <div class="banner banner-err" id="errBanner">
+    <span id="errText">Could not reach the Arbitrum Sepolia RPC.</span>
+    <button class="btn btn-ghost btn-sm" id="retryBtn">Retry</button>
+  </div>
+</div>
+
+<section id="grants">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Live grants</h2>
+        <p>Read directly from the MilestoneVault contract — amounts, KPI progress and statuses refresh from chain state, never hardcoded.</p>
+      </div>
+      <div class="spacer"><button class="btn btn-ghost btn-sm" id="refreshBtn">↻ Refresh from chain</button></div>
+    </div>
+    <div id="grantsArea">
+      <div class="loading-note"><span class="spinner"></span> Reading grants from Arbitrum Sepolia…</div>
+      <div class="skel" style="height:190px;margin-bottom:18px"></div>
+      <div class="skel" style="height:190px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Try it yourself</h2>
+        <p>Connect a wallet on Arbitrum Sepolia, mint free test mUSDG, and create a real milestone grant. Every action below sends a real transaction and refreshes from chain.</p>
+      </div>
+    </div>
+    <div class="try-grid">
+      <div>
+        <div class="panel">
+          <h3>1 · Get test mUSDG</h3>
+          <p>MockUSDG is a testnet demo token (6 decimals) — <b>not real USDG</b> and worth nothing. Mint 1,000 free mUSDG to your connected wallet.</p>
+          <div class="wallet-line" id="walletLine">No wallet connected — the page stays fully readable. Connect to mint, create grants and settle tranches.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-primary" id="faucetBtn" disabled>Mint 1,000 mUSDG</button>
+            <button class="btn btn-ghost" id="connectBtn2">Connect Wallet</button>
+          </div>
+          <div class="tx-status" id="faucetStatus"></div>
+          <p style="margin-top:14px;font-size:12.5px">Need testnet ETH for gas? Get free Arbitrum Sepolia ETH from a public faucet, then switch your wallet to chain 421614.</p>
+        </div>
+        <div class="panel" style="margin-top:22px">
+          <h3>Settle a tranche</h3>
+          <p>On each grant card above, <b>Release</b> appears when <span class="mono">checkKpi</span> returns true on-chain, <b>Refund</b> when the deadline has passed with the KPI unmet, and <b>Attest</b> when your connected wallet is that milestone's verifier. Buttons stay disabled until a wallet is connected.</p>
+          <div class="tx-status" id="actionStatus"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2 · Create a grant</h3>
+        <p>Funds are pulled from your wallet into escrow in the same flow (approve → createGrant). Add 1–3 milestones, each with its own verifiable KPI.</p>
+        <form id="createForm">
+          <label for="fBeneficiary">Beneficiary address</label>
+          <input id="fBeneficiary" placeholder="0x…" autocomplete="off" required>
+          <label for="fTitle">Grant title</label>
+          <input id="fTitle" placeholder="e.g. My Builder Grant" required>
+          <label for="fDesc">Description</label>
+          <textarea id="fDesc" rows="2" placeholder="What is this grant for?"></textarea>
+          <div id="msForms"></div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="addMsBtn">+ Add milestone</button>
+            <button type="submit" class="btn btn-primary" id="createBtn" disabled>Create grant (approve + fund)</button>
+          </div>
+          <div class="hint" id="createHint" style="margin-top:10px">Connect a wallet to create a grant.</div>
+          <div class="tx-status" id="createStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>How it works</h2><p>Three steps, zero trust in screenshots or spreadsheets — the contract itself verifies every milestone.</p></div></div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Fund</h3><p>The funder creates a grant and escrows the full amount in MilestoneVault, split into milestone tranches — each with a KPI type, target, deadline and label.</p></div>
+      <div class="step"><div class="num">2</div><h3>Prove</h3><p>The beneficiary's progress is checked on-chain: a token balance, a contract's call count, a timelock, or a named verifier's attestation with an evidence hash.</p></div>
+      <div class="step"><div class="num">3</div><h3>Release</h3><p>Anyone can call <span class="mono">releaseTranche</span> once the KPI passes — the contract re-checks and pays. Miss the deadline and the tranche refunds to the funder instead.</p></div>
+    </div>
+    <table>
+      <thead><tr><th>KPI type</th><th>What the contract checks</th><th>Good for</th></tr></thead>
+      <tbody>
+        <tr><td><span class="kpi-badge b0">TIMELOCK</span></td><td>Current block time ≥ target timestamp</td><td>Vesting-style tranches, kickoff payments</td></tr>
+        <tr><td><span class="kpi-badge b1">BALANCE</span></td><td>Beneficiary's token balance ≥ target amount</td><td>Treasury / liquidity buffers, matching funds</td></tr>
+        <tr><td><span class="kpi-badge b2">CONTRACT_CALLS</span></td><td>A KPI contract's <span class="mono">count()</span> ≥ target</td><td>Usage milestones, product actions, on-chain activity</td></tr>
+        <tr><td><span class="kpi-badge b3">ATTESTATION</span></td><td>Named verifier attested with an evidence hash</td><td>Deliverables judged off-chain (launch, docs, audit)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="proof">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>On-chain proof</h2><p>The 18 seed transactions that deployed the contracts and ran the three demo grants end-to-end. Every link opens the real transaction on Arbiscan.</p></div></div>
+    <table class="proof-table">
+      <thead><tr><th>#</th><th>Transaction</th><th class="hide-m">Block</th><th>Hash</th></tr></thead>
+      <tbody id="proofBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h4>MilestoneVault</h4>
+        <div class="foot-line">Milestone escrow with verifiable KPIs — built for the Arbitrum Open House Dubai buildathon.</div>
+        <div class="foot-line"><a href="https://github.com/bayusd/milestonevault-arbitrum" target="_blank" rel="noopener">GitHub repository ↗</a></div>
+      </div>
+      <div>
+        <h4>Contracts (Arbitrum Sepolia)</h4>
+        <div class="foot-line">MilestoneVault<br><a class="foot-addr" href="https://sepolia.arbiscan.io/address/0x704F877130F504A45881cE494777356fEb78d30C" target="_blank" rel="noopener">0x704F877130F504A45881cE494777356fEb78d30C</a></div>
+        <div class="foot-line">MockUSDG (mUSDG)<br><a class="foot-addr" href="https://sepolia.arbiscan.io/address/0x9B181dC854E9670016ab3443446aa80D4435D6dC" target="_blank" rel="noopener">0x9B181dC854E9670016ab3443446aa80D4435D6dC</a></div>
+        <div class="foot-line">DemoCounter<br><a class="foot-addr" href="https://sepolia.arbiscan.io/address/0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB" target="_blank" rel="noopener">0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB</a></div>
+      </div>
+      <div>
+        <h4>Honest labels</h4>
+        <div class="foot-line">Testnet demo — mUSDG is a mock token with no value. Nothing here touches real funds.</div>
+        <div class="foot-line">All figures on this page are live <span class="mono">eth_call</span> reads from Arbitrum Sepolia (chain 421614) at page load.</div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>MilestoneVault · Arbitrum Open House Dubai buildathon entry</span>
+      <span>Explorer: <a href="https://sepolia.arbiscan.io" target="_blank" rel="noopener">sepolia.arbiscan.io</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Constants (addresses + seed tx list only — all amounts/statuses are live reads) ============ */
+const VAULT = "0x704F877130F504A45881cE494777356fEb78d30C";
+const TOKEN = "0x9B181dC854E9670016ab3443446aa80D4435D6dC";
+const COUNTER = "0xa67B8428A6C02236c1540a31D49Cc7Ba605945BB";
+const EXPLORER = "https://sepolia.arbiscan.io";
+const RPCS = ["https://arbitrum-sepolia-rpc.publicnode.com", "https://sepolia-rollup.arbitrum.io/rpc"];
+const CHAIN_ID = 421614;
+const DECIMALS = 6;
+
+const VAULT_ABI = [
+  "function grantCount() view returns (uint256)",
+  "function getGrant(uint256) view returns (address funder,address beneficiary,address token,uint256 totalFunded,uint256 totalReleased,uint256 totalRefunded,string title,string description,uint256 milestones)",
+  "function getMilestone(uint256,uint256) view returns (uint256 amount,uint8 kpiType,uint256 target,address kpiContract,address verifier,uint256 deadline,bool attested,bool released,bool refunded,bytes32 evidenceHash,string label)",
+  "function checkKpi(uint256,uint256) view returns (bool)",
+  "function createGrant(address beneficiary,address token,string title,string description,tuple(uint256 amount,uint8 kpiType,uint256 target,address kpiContract,address verifier,uint256 deadline,string label)[] inputs) returns (uint256)",
+  "function releaseTranche(uint256,uint256)",
+  "function refundTranche(uint256,uint256)",
+  "function attest(uint256,uint256,bytes32)"
+];
+const TOKEN_ABI = [
+  "function balanceOf(address) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+  "function symbol() view returns (string)",
+  "function mint(address,uint256)",
+  "function approve(address,uint256) returns (bool)",
+  "function allowance(address,address) view returns (uint256)"
+];
+const COUNTER_ABI = ["function count() view returns (uint256)"];
+
+const SEED_TXS = [
+  ["deploy MockUSDG","0x905f40c304fc3823223aabd179409c756bac9afdf9fd54e213cb93c37754619f",334241583],
+  ["deploy DemoCounter","0xdb279f63fcf6da4b2e5c52ff358155971831854e0fcfa7e681ab49583975eb97",334241588],
+  ["deploy MilestoneVault","0x7352f5774ba5ec22b9bbfe81db6e0b304b5c4e891709f0d530b1d1770fc2e656",334241591],
+  ["mint 100k mUSDG to funder","0xb620bed04220ebb171a74c01249335f7021e6a7bede74568127be357cf2c4775",334241597],
+  ["approve vault","0xc3f21bc8266c69c5332733e4469be8a4d4de3f99e51710a31db21790f709fe69",334241600],
+  ["mint 500 mUSDG to B1 (balance KPI)","0x937893bd224d14e8189d0ea3fec4b3be423bd4aeec14bcc5bda7d3700ff4460e",334241604],
+  ["create Grant 0","0x7776797b9cc42f1309253fc166c9cf1b71bcc61410fea176df888948d660ca5d",334241608],
+  ["release G0 M0 (timelock)","0xf4415d2ae566f69ab89790987ba52fabce3adafca7fce2479817355d568d4ba8",334241614],
+  ["release G0 M1 (balance KPI)","0x8692d5c43d23e0c2c19d9660bc31e2804ef07715a37e7c230b354dc3b3a2db18",334241619],
+  ["attest G0 M2","0xac4a07c5493808246a2e785bf77c539f975bdc2c987093dfec971aca30403b6e",334241623],
+  ["release G0 M2 (attestation)","0xe96b02bd106a2d408b98642e8b9f91c6019617fc0fa1aa7300e7a9db524eb37a",334241629],
+  ["create Grant 1","0xdca07a3a3137c77a05241b2d4100e9f5ed4fcd9d975afb15198eab7738f691cb",334241634],
+  ["counter increment x1","0x8f574dedf6fb9ae6432d0c61296515d63acfa3b604deeb4e25049e3adf32b2fc",334241638],
+  ["counter increment x1","0xda13c9e56c53a4f1bd3aa47a3ecc20cc3db2759ac43c069f0e2f06d159473b33",334241642],
+  ["counter incrementBy 23","0x753ad42a81a6d2fea112ae8c6c6b4dbf6e2e2bae8b41aa3b3c0741d37be5c859",334241647],
+  ["release G1 M0 (calls KPI)","0x05b1cb43d815700485a39b3a039f2c27ab22f581a02b6326e9a22443d8dc7596",334241650],
+  ["create Grant 2","0xc16aaccf6e8db65dd260995e371d0b31e2949b4a96a7d49848c1dbd9d944ee1e",334241652],
+  ["refund G2 M0 (expired)","0xa70afbefbc5b2eca9ca1c22fe1d78cc5a4e47ea2eb92c83e0230be6dd3621270",334241815]
+];
+
+const KPI_NAMES = ["TIMELOCK","BALANCE","CONTRACT_CALLS","ATTESTATION"];
+const ZERO_HASH = "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+/* ============ Helpers ============ */
+const $ = id => document.getElementById(id);
+const short = a => a.slice(0,6) + "…" + a.slice(-4);
+const fmt = v => Number(ethers.formatUnits(v, DECIMALS)).toLocaleString("en-US",{maximumFractionDigits:2});
+const fmtDate = ts => new Date(Number(ts)*1000).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) + " UTC";
+const addrLink = a => `<a href="${EXPLORER}/address/${a}" target="_blank" rel="noopener" title="${a}">${short(a)} ↗</a>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(el, kind, html){ el.className = "tx-status show tx-" + kind; el.innerHTML = html; }
+function clearStatus(el){ el.className = "tx-status"; el.innerHTML = ""; }
+
+/* ============ Proof table (static seed list — allowed constant) ============ */
+$("proofBody").innerHTML = SEED_TXS.map((t,i)=>`<tr><td>${i+1}</td><td><b>${esc(t[0])}</b></td><td class="hide-m">${t[2].toLocaleString()}</td><td><a class="tx-hash" href="${EXPLORER}/tx/${t[1]}" target="_blank" rel="noopener">${t[1].slice(0,18)}…${t[1].slice(-8)} ↗</a></td></tr>`).join("");
+
+/* ============ Read provider with fallback ============ */
+let readProvider = null, vaultR = null, tokenR = null, rpcIdx = 0;
+async function connectReadProvider(){
+  let lastErr;
+  for (let i=0;i<RPCS.length;i++){
+    try{
+      const p = new ethers.JsonRpcProvider(RPCS[i], CHAIN_ID);
+      const bn = await p.getBlockNumber();
+      readProvider = p; rpcIdx = i;
+      vaultR = new ethers.Contract(VAULT, VAULT_ABI, p);
+      tokenR = new ethers.Contract(TOKEN, TOKEN_ABI, p);
+      $("rpcBadge").textContent = "RPC: " + new URL(RPCS[i]).hostname + " · block " + bn.toLocaleString();
+      return bn;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("All RPC endpoints failed");
+}
+
+/* ============ Load grants (ALL numbers live) ============ */
+let state = { grants: [], wallet: null, signer: null, walletProvider: null };
+
+async function loadGrants(){
+  $("errBanner").classList.remove("show");
+  try{
+    if (!readProvider) await connectReadProvider();
+    const count = Number(await vaultR.grantCount());
+    let totFunded = 0n, totReleased = 0n, totRefunded = 0n;
+    const grants = await Promise.all(Array.from({length: count}, async (_, g) => {
+      const gr = await vaultR.getGrant(g);
+      const msCount = Number(gr.milestones);
+      const milestones = await Promise.all(Array.from({length: msCount}, async (_, m) => {
+        const [ms, kpiMet] = await Promise.all([
+          vaultR.getMilestone(g, m),
+          vaultR.checkKpi(g, m).catch(()=>false)
+        ]);
+        const item = { amount: ms.amount, kpiType: Number(ms.kpiType), target: ms.target, kpiContract: ms.kpiContract, verifier: ms.verifier, deadline: ms.deadline, attested: ms.attested, released: ms.released, refunded: ms.refunded, evidenceHash: ms.evidenceHash, label: ms.label, kpiMet };
+        // live KPI progress reads
+        if (item.kpiType === 1){
+          try{ item.current = await tokenR.balanceOf(gr.beneficiary); }catch(e){ item.current = null; }
+        } else if (item.kpiType === 2){
+          try{ item.current = await new ethers.Contract(item.kpiContract, COUNTER_ABI, readProvider).count(); }catch(e){ item.current = null; }
+        }
+        return item;
+      }));
+      return { id:g, funder:gr.funder, beneficiary:gr.beneficiary, token:gr.token, totalFunded:gr.totalFunded, totalReleased:gr.totalReleased, totalRefunded:gr.totalRefunded, title:gr.title, description:gr.description, milestones };
+    }));
+    for (const gr of grants){ totFunded += gr.totalFunded; totReleased += gr.totalReleased; totRefunded += gr.totalRefunded; }
+    state.grants = grants;
+    $("stGrants").textContent = count;
+    $("stFunded").innerHTML = fmt(totFunded) + ' <small>mUSDG</small>';
+    $("stReleased").innerHTML = fmt(totReleased) + ' <small>mUSDG</small>';
+    $("stRefunded").innerHTML = fmt(totRefunded) + ' <small>mUSDG</small>';
+    renderGrants();
+  }catch(e){
+    console.error(e);
+    readProvider = null;
+    $("errText").textContent = "Could not read from Arbitrum Sepolia RPC (" + (e.shortMessage || e.message || e) + "). Numbers are not shown rather than guessed — retry when the RPC recovers.";
+    $("errBanner").classList.add("show");
+    $("grantsArea").innerHTML = `<div class="loading-note">Chain read failed — no figures are displayed until a live read succeeds.</div>`;
+  }
+}
+
+function msStatus(ms){
+  if (ms.released) return ["Released","chip-released"];
+  if (ms.refunded) return ["Refunded","chip-refunded"];
+  const now = Math.floor(Date.now()/1000);
+  if (ms.kpiMet) return ["KPI met — releasable","chip-releasable"];
+  if (Number(ms.deadline) < now) return ["Expired — refundable","chip-expired"];
+  return ["Pending","chip-pending"];
+}
+
+function kpiDescription(grant, ms){
+  const t = ms.kpiType;
+  if (t === 0){
+    const passed = Number(ms.target) <= Math.floor(Date.now()/1000);
+    return `Unlocks at <b>${fmtDate(ms.target)}</b>${passed ? " — time reached ✓" : ""}`;
+  }
+  if (t === 1){
+    const cur = ms.current != null ? fmt(ms.current) : "…";
+    const pct = ms.current != null && ms.target > 0n ? Math.min(100, Number(ms.current*10000n/ms.target)/100) : 0;
+    return `Beneficiary balance ≥ <b>${fmt(ms.target)} mUSDG</b> — now <b>${cur} mUSDG</b><div class="bar-mini"><div class="fill" style="width:${pct}%"></div></div><div class="hint">${pct.toFixed(1)}% of target (live balanceOf read)</div>`;
+  }
+  if (t === 2){
+    const cur = ms.current != null ? ms.current.toString() : "…";
+    const pct = ms.current != null && ms.target > 0n ? Math.min(100, Number(ms.current*10000n/ms.target)/100) : 0;
+    return `Contract <a href="${EXPLORER}/address/${ms.kpiContract}" target="_blank" rel="noopener">${short(ms.kpiContract)} ↗</a> count ≥ <b>${ms.target.toString()}</b> — now <b>${cur}</b><div class="bar-mini"><div class="fill" style="width:${pct}%"></div></div><div class="hint">${pct.toFixed(1)}% of target (live count() read)</div>`;
+  }
+  // ATTESTATION
+  const ev = ms.evidenceHash && ms.evidenceHash !== ZERO_HASH ? ` · evidence <span class="mono" title="${ms.evidenceHash}">${ms.evidenceHash.slice(0,10)}…${ms.evidenceHash.slice(-6)}</span>` : "";
+  return `Verifier ${addrLink(ms.verifier)} — ${ms.attested ? "<b>attested ✓</b>" : "not yet attested"}${ev}`;
+}
+
+function renderGrants(){
+  const now = Math.floor(Date.now()/1000);
+  const w = state.wallet ? state.wallet.toLowerCase() : null;
+  if (!state.grants.length){ $("grantsArea").innerHTML = `<div class="loading-note">No grants found on-chain yet.</div>`; return; }
+  $("grantsArea").innerHTML = `<div class="grants">` + state.grants.map(g=>{
+    const relPct = g.totalFunded > 0n ? Number(g.totalReleased*10000n/g.totalFunded)/100 : 0;
+    const refPct = g.totalFunded > 0n ? Number(g.totalRefunded*10000n/g.totalFunded)/100 : 0;
+    const settledPct = Math.min(100, relPct + refPct);
+    const msHtml = g.milestones.map((ms, mi)=>{
+      const [stLabel, stClass] = msStatus(ms);
+      const settled = ms.released || ms.refunded;
+      const expired = Number(ms.deadline) < now;
+      const isVerifier = w && ms.verifier.toLowerCase() === w;
+      let actions = "";
+      if (!settled){
+        const canRelease = ms.kpiMet;
+        const canRefund = expired && !ms.kpiMet;
+        actions = `<div class="ms-actions">
+          ${canRelease ? `<button class="btn btn-primary btn-sm" data-act="release" data-g="${g.id}" data-m="${mi}" ${w?"":"disabled"}>Release ${fmt(ms.amount)} mUSDG</button>` : ""}
+          ${canRefund ? `<button class="btn btn-ghost btn-sm" data-act="refund" data-g="${g.id}" data-m="${mi}" ${w?"":"disabled"}>Refund to funder</button>` : ""}
+          ${(ms.kpiType===3 && !ms.attested) ? `<button class="btn btn-ghost btn-sm" data-act="attest" data-g="${g.id}" data-m="${mi}" ${isVerifier?"":"disabled"}>Attest as verifier</button>` : ""}
+          ${!w ? `<span class="hint">Connect a wallet to act on this tranche.</span>` : (ms.kpiType===3 && !ms.attested && !isVerifier ? `<span class="hint">Attest is enabled only for the verifier wallet.</span>` : "")}
+        </div>`;
+      }
+      return `<div class="ms">
+        <div class="ms-head">
+          <span class="ms-label">${esc(ms.label)}</span>
+          <span class="kpi-badge b${ms.kpiType}">${KPI_NAMES[ms.kpiType] || ("KPI "+ms.kpiType)}</span>
+          <span class="chip ${stClass}">${stLabel}</span>
+          <span class="ms-amt">${fmt(ms.amount)} <small>mUSDG</small></span>
+        </div>
+        <div class="kpi-desc">${kpiDescription(g, ms)}</div>
+        <div class="ms-meta"><span>Milestone ${mi+1} of ${g.milestones.length}</span><span>Deadline: ${fmtDate(ms.deadline)}</span>${ms.attested ? `<span>Attested ✓</span>` : ""}</div>
+        ${actions}
+      </div>`;
+    }).join("");
+    return `<article class="gcard">
+      <div class="gcard-top">
+        <div class="main">
+          <div class="gid">Grant #${g.id}</div>
+          <h3>${esc(g.title)}</h3>
+          <div class="gdesc">${esc(g.description)}</div>
+          <div class="parties">
+            <div class="party"><div class="pk">Funder</div><div class="pv">${addrLink(g.funder)}</div></div>
+            <div class="party"><div class="pk">Beneficiary</div><div class="pv">${addrLink(g.beneficiary)}</div></div>
+            <div class="party"><div class="pk">Token</div><div class="pv">${addrLink(g.token)}</div></div>
+          </div>
+        </div>
+        <div class="amounts">
+          <div class="amt"><div class="ak">Funded</div><div class="av">${fmt(g.totalFunded)} <small>mUSDG</small></div></div>
+          <div class="amt"><div class="ak">Released</div><div class="av" style="color:var(--green)">${fmt(g.totalReleased)}</div></div>
+          <div class="amt"><div class="ak">Refunded</div><div class="av" style="color:#64748B">${fmt(g.totalRefunded)}</div></div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Released ${relPct.toFixed(1)}%${refPct>0 ? ` · Refunded ${refPct.toFixed(1)}%` : ""}</span><span>${settledPct.toFixed(1)}% settled</span></div>
+        <div class="bar"><div class="fill-rel" style="width:${relPct}%"></div><div class="fill-ref" style="width:${refPct}%"></div></div>
+      </div>
+      <div class="ms-list">${msHtml}</div>
+    </article>`;
+  }).join("") + `</div>`;
+  document.querySelectorAll("[data-act]").forEach(btn=>{
+    btn.addEventListener("click", ()=> doAction(btn.dataset.act, Number(btn.dataset.g), Number(btn.dataset.m), btn));
+  });
+}
+
+/* ============ Wallet ============ */
+async function ensureChain(){
+  const cid = await window.ethereum.request({method:"eth_chainId"});
+  if (parseInt(cid,16) !== CHAIN_ID){
+    try{
+      await window.ethereum.request({method:"wallet_switchEthereumChain", params:[{chainId:"0x"+CHAIN_ID.toString(16)}]});
+    }catch(e){
+      if (e.code === 4902){
+        await window.ethereum.request({method:"wallet_addEthereumChain", params:[{chainId:"0x"+CHAIN_ID.toString(16), chainName:"Arbitrum Sepolia", nativeCurrency:{name:"Ether",symbol:"ETH",decimals:18}, rpcUrls:[RPCS[0]], blockExplorerUrls:[EXPLORER]}]});
+      } else throw e;
+    }
+  }
+}
+async function connectWallet(){
+  const st = $("actionStatus");
+  if (!window.ethereum){ setStatus(st,"err","No injected wallet found. Install MetaMask (or another EVM wallet) to mint and create grants — the dashboard above remains fully readable without one."); return; }
+  try{
+    await window.ethereum.request({method:"eth_requestAccounts"});
+    await ensureChain();
+    state.walletProvider = new ethers.BrowserProvider(window.ethereum);
+    state.signer = await state.walletProvider.getSigner();
+    state.wallet = await state.signer.getAddress();
+    const bal = await tokenR.balanceOf(state.wallet);
+    $("connectBtn").textContent = short(state.wallet);
+    $("connectBtn2").textContent = "Connected: " + short(state.wallet);
+    $("walletLine").innerHTML = `Connected: <b>${addrLink(state.wallet)}</b> · balance <b>${fmt(bal)} mUSDG</b> (live)`;
+    $("faucetBtn").disabled = false;
+    $("createBtn").disabled = false;
+    $("createHint").textContent = "Ready — creating a grant sends approve (if needed) then createGrant on Arbitrum Sepolia.";
+    clearStatus(st);
+    renderGrants();
+  }catch(e){ setStatus(st,"err","Wallet connection failed: " + esc(e.shortMessage || e.message || e)); }
+}
+$("connectBtn").addEventListener("click", connectWallet);
+$("connectBtn2").addEventListener("click", connectWallet);
+if (window.ethereum){
+  window.ethereum.on("accountsChanged", ()=> location.reload());
+  window.ethereum.on("chainChanged", ()=> location.reload());
+}
+
+/* ============ Actions ============ */
+async function refreshWalletLine(){
+  if (!state.wallet) return;
+  const bal = await tokenR.balanceOf(state.wallet);
+  $("walletLine").innerHTML = `Connected: <b>${addrLink(state.wallet)}</b> · balance <b>${fmt(bal)} mUSDG</b> (live)`;
+}
+$("faucetBtn").addEventListener("click", async ()=>{
+  const st = $("faucetStatus");
+  if (!state.signer) return;
+  $("faucetBtn").disabled = true;
+  try{
+    setStatus(st,"pending","Minting 1,000 mUSDG — confirm in your wallet…");
+    const token = new ethers.Contract(TOKEN, TOKEN_ABI, state.signer);
+    const tx = await token.mint(state.wallet, ethers.parseUnits("1000", DECIMALS));
+    setStatus(st,"pending",`Transaction sent: <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">${tx.hash.slice(0,18)}… ↗</a> — waiting for confirmation…`);
+    await tx.wait();
+    setStatus(st,"ok",`✓ Confirmed — 1,000 mUSDG minted. <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">View on Arbiscan ↗</a>`);
+    await refreshWalletLine(); await loadGrants();
+  }catch(e){ setStatus(st,"err","Mint failed: " + esc(e.shortMessage || e.reason || e.message || e)); }
+  $("faucetBtn").disabled = false;
+});
+
+async function doAction(act, g, m, btn){
+  const st = $("actionStatus");
+  if (!state.signer){ setStatus(st,"err","Connect a wallet first."); return; }
+  btn.disabled = true;
+  const vault = new ethers.Contract(VAULT, VAULT_ABI, state.signer);
+  try{
+    let tx;
+    if (act === "release"){ setStatus(st,"pending",`Releasing Grant #${g} milestone ${m+1} — confirm in your wallet…`); tx = await vault.releaseTranche(g, m); }
+    else if (act === "refund"){ setStatus(st,"pending",`Refunding Grant #${g} milestone ${m+1} — confirm in your wallet…`); tx = await vault.refundTranche(g, m); }
+    else if (act === "attest"){
+      const evidence = prompt("Evidence for this attestation (URL or note). Its keccak256 hash is stored on-chain:");
+      if (evidence === null){ btn.disabled = false; return; }
+      const hash = ethers.keccak256(ethers.toUtf8Bytes(evidence || ("attested-" + Date.now())));
+      setStatus(st,"pending",`Attesting Grant #${g} milestone ${m+1} — confirm in your wallet…`);
+      tx = await vault.attest(g, m, hash);
+    }
+    setStatus(st,"pending",`Transaction sent: <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">${tx.hash.slice(0,18)}… ↗</a> — waiting for confirmation…`);
+    await tx.wait();
+    setStatus(st,"ok",`✓ Confirmed on-chain. <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">View on Arbiscan ↗</a> — refreshing from chain…`);
+    await loadGrants(); await refreshWalletLine();
+  }catch(e){
+    setStatus(st,"err","Transaction failed: " + esc(e.shortMessage || e.reason || e.message || e));
+    btn.disabled = false;
+  }
+}
+
+/* ============ Create grant form ============ */
+let msFormCount = 0;
+function msFormHtml(i){
+  return `<div class="ms-form" data-i="${i}">
+    <div class="fh"><span>Milestone ${i+1}</span>${i>0?`<button type="button" class="btn btn-ghost btn-sm" data-remove="${i}">Remove</button>`:""}</div>
+    <label>Label</label><input data-f="label" placeholder="e.g. Ship v1" required>
+    <div class="frow">
+      <div><label>Amount (mUSDG)</label><input data-f="amount" type="number" min="0" step="any" placeholder="1000" required></div>
+      <div><label>KPI type</label><select data-f="kpiType">
+        <option value="0">TIMELOCK — unlock at date</option>
+        <option value="1">BALANCE — beneficiary balance ≥ target</option>
+        <option value="2">CONTRACT_CALLS — DemoCounter count ≥ target</option>
+        <option value="3">ATTESTATION — verifier attests</option>
+      </select></div>
+    </div>
+    <div class="frow3">
+      <div><label>Target</label><input data-f="target" placeholder="e.g. 500 (mUSDG) or 25 (calls)"><div class="hint">For TIMELOCK use the date field instead.</div></div>
+      <div><label>Unlock / deadline date</label><input data-f="date" type="datetime-local"></div>
+      <div><label>Verifier (ATTESTATION only)</label><input data-f="verifier" placeholder="0x… (defaults to you)"></div>
+    </div>
+  </div>`;
+}
+function addMsForm(){
+  if (msFormCount >= 3) return;
+  $("msForms").insertAdjacentHTML("beforeend", msFormHtml(msFormCount));
+  msFormCount++;
+  $("addMsBtn").disabled = msFormCount >= 3;
+  document.querySelectorAll("[data-remove]").forEach(b=> b.onclick = ()=>{ b.closest(".ms-form").remove(); msFormCount--; $("addMsBtn").disabled = false; renumber(); });
+}
+function renumber(){ document.querySelectorAll(".ms-form").forEach((el,i)=>{ el.querySelector(".fh span").textContent = "Milestone " + (i+1); }); }
+$("addMsBtn").addEventListener("click", addMsForm);
+addMsForm();
+
+$("createForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const st = $("createStatus");
+  if (!state.signer){ setStatus(st,"err","Connect a wallet first."); return; }
+  try{
+    const beneficiary = $("fBeneficiary").value.trim();
+    if (!ethers.isAddress(beneficiary)) throw new Error("Beneficiary is not a valid address.");
+    const title = $("fTitle").value.trim(), desc = $("fDesc").value.trim();
+    const inputs = [];
+    let total = 0n;
+    for (const el of document.querySelectorAll(".ms-form")){
+      const get = f => el.querySelector(`[data-f="${f}"]`).value.trim();
+      const amount = ethers.parseUnits(get("amount") || "0", DECIMALS);
+      if (amount <= 0n) throw new Error("Each milestone amount must be greater than 0.");
+      const kpiType = Number(get("kpiType"));
+      const dateVal = get("date");
+      const deadline = dateVal ? Math.floor(new Date(dateVal).getTime()/1000) : Math.floor(Date.now()/1000) + 30*86400;
+      let target = 0n;
+      if (kpiType === 0) target = BigInt(deadline);
+      else if (kpiType === 1) target = ethers.parseUnits(get("target") || "0", DECIMALS);
+      else if (kpiType === 2) target = BigInt(get("target") || "0");
+      const verifierIn = get("verifier");
+      const verifier = kpiType === 3 ? (ethers.isAddress(verifierIn) ? verifierIn : state.wallet) : ethers.ZeroAddress;
+      inputs.push({ amount, kpiType, target, kpiContract: kpiType===2 ? COUNTER : ethers.ZeroAddress, verifier, deadline, label: get("label") });
+      total += amount;
+    }
+    if (!inputs.length) throw new Error("Add at least one milestone.");
+    $("createBtn").disabled = true;
+    const token = new ethers.Contract(TOKEN, TOKEN_ABI, state.signer);
+    const allowance = await token.allowance(state.wallet, VAULT);
+    if (allowance < total){
+      setStatus(st,"pending",`Approving ${fmt(total)} mUSDG for the vault — confirm in your wallet…`);
+      const atx = await token.approve(VAULT, total);
+      await atx.wait();
+    }
+    setStatus(st,"pending","Creating grant — confirm in your wallet…");
+    const vault = new ethers.Contract(VAULT, VAULT_ABI, state.signer);
+    const tx = await vault.createGrant(beneficiary, TOKEN, title, desc, inputs);
+    setStatus(st,"pending",`Transaction sent: <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">${tx.hash.slice(0,18)}… ↗</a> — waiting for confirmation…`);
+    await tx.wait();
+    setStatus(st,"ok",`✓ Grant created and funded with ${fmt(total)} mUSDG. <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">View on Arbiscan ↗</a> — refreshing from chain…`);
+    await loadGrants(); await refreshWalletLine();
+    document.getElementById("grants").scrollIntoView({behavior:"smooth"});
+  }catch(e){ setStatus(st,"err","Create grant failed: " + esc(e.shortMessage || e.reason || e.message || e)); }
+  $("createBtn").disabled = !state.signer;
+});
+
+$("refreshBtn").addEventListener("click", async ()=>{ $("grantsArea").innerHTML = `<div class="loading-note"><span class="spinner"></span> Re-reading from Arbitrum Sepolia…</div>`; await loadGrants(); if (state.wallet) await refreshWalletLine(); });
+$("retryBtn").addEventListener("click", loadGrants);
+
+/* ============ Boot ============ */
+loadGrants();
+</script>
+</body>
+</html>
