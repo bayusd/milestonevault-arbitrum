@@ -103,6 +103,11 @@ section{padding:44px 0 8px;scroll-margin-top:86px}
 .kpi-desc{font-size:13.5px;color:#334155;margin-top:7px}
 .kpi-desc b{color:var(--ink)}
 .ms-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.ev-panel{margin-top:8px;padding:10px;border:1px solid var(--line,#2a2f3a);border-radius:8px;background:rgba(255,255,255,.03)}
+.ev-panel input[type=text]{width:100%;box-sizing:border-box;margin:6px 0;padding:7px 9px;border-radius:6px;border:1px solid var(--line,#2a2f3a);background:transparent;color:inherit;font:inherit;font-size:13px}
+.ev-result{margin-top:6px;font-size:13px}
+.ev-ok{color:#3ddc84;font-weight:700}
+.ev-bad{color:#ff6b6b;font-weight:700}
 .ms-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .hint{font-size:12.5px;color:var(--muted)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
@@ -523,6 +528,7 @@ function renderGrants(){
         </div>
         <div class="kpi-desc">${kpiDescription(g, ms)}</div>
         <div class="ms-meta"><span>Milestone ${mi+1} of ${g.milestones.length}</span><span>Deadline: ${fmtDate(ms.deadline)}</span>${ms.attested ? `<span>Attested ✓</span>` : ""}</div>
+        ${(ms.kpiType===3 && ms.attested) ? `<div class="ev-wrap"><button class="btn btn-ghost btn-sm" data-ev="${g.id}:${mi}">Verify evidence</button><div class="ev-slot" id="ev-${g.id}-${mi}"></div></div>` : ""}
         ${actions}
       </div>`;
     }).join("");
@@ -618,6 +624,85 @@ $("faucetBtn").addEventListener("click", async ()=>{
   $("faucetBtn").disabled = false;
 });
 
+
+/* ============ Evidence: retrievable + recomputable (issue #1) ============ 
+  const evFrag = new URLSearchParams(location.hash.replace(/^#/,"")).get("ev");
+  if (evFrag){ const p = evFrag.split(":"); openEvidencePanel(Number(p[0]), Number(p[1])); }
+*/
+function evidenceFetchUrl(uri){
+  if (/^https?:\/\//i.test(uri)) return uri;
+  if (/^ipfs:\/\//i.test(uri)) return "https://ipfs.io/ipfs/" + uri.replace(/^ipfs:\/\//i,"");
+  return null;
+}
+async function fetchEvidenceBytes(uri){
+  const url = evidenceFetchUrl(uri);
+  if (!url) throw new Error("not a fetchable URI");
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("fetch failed: " + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+function evidenceRegistry(){
+  try { return JSON.parse(localStorage.getItem("mvEvidence") || "{}"); } catch { return {}; }
+}
+function saveEvidenceUri(g, m, hash, uri){
+  const reg = evidenceRegistry(); reg[`${g}:${m}:${hash.toLowerCase()}`] = uri;
+  try { localStorage.setItem("mvEvidence", JSON.stringify(reg)); } catch {}
+}
+function knownEvidenceUri(g, m, hash){
+  const frag = new URLSearchParams(location.hash.replace(/^#/,"")).get("ev");
+  if (frag){ const p = frag.split(":"); if (Number(p[0])===g && Number(p[1])===m) return decodeURIComponent(p.slice(2).join(":")); }
+  return evidenceRegistry()[`${g}:${m}:${(hash||"").toLowerCase()}`] || "";
+}
+function openEvidencePanel(g, m){
+  const slot = document.getElementById(`ev-${g}-${m}`); if (!slot) return;
+  const grant = state.grants.find(x=>x.id===g); const ms = grant && grant.milestones[m];
+  const onchain = ms ? ms.evidenceHash : "";
+  const known = knownEvidenceUri(g, m, onchain);
+  slot.innerHTML = `<div class="ev-panel">
+    <div>On-chain evidence hash: <span class="mono" style="word-break:break-all">${onchain}</span></div>
+    <input type="text" id="evuri-${g}-${m}" placeholder="ipfs://CID or https://… (content-addressed evidence file)" value="${esc(known)}">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary btn-sm" data-evcheck="${g}:${m}">Fetch, recompute &amp; compare</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">…or pick the file<input type="file" id="evfile-${g}-${m}" style="display:none"></label>
+      <button class="btn btn-ghost btn-sm" data-evshare="${g}:${m}">Copy shareable verify link</button>
+    </div>
+    <div class="ev-result" id="evres-${g}-${m}"></div>
+    <div class="hint">Anyone can do this check: download the evidence, recompute keccak256 over its exact bytes, compare with the hash anchored on-chain. Convention: EVIDENCE.md in the repo.</div>
+  </div>`;
+  const fileInput = document.getElementById(`evfile-${g}-${m}`);
+  fileInput.addEventListener("change", async ()=>{
+    const f = fileInput.files && fileInput.files[0]; if (!f) return;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    showEvidenceVerdict(g, m, onchain, ethers.keccak256(bytes), `${f.name} (${bytes.length} bytes)`);
+  });
+}
+function showEvidenceVerdict(g, m, onchain, computed, source){
+  const res = document.getElementById(`evres-${g}-${m}`); if (!res) return;
+  const ok = computed.toLowerCase() === (onchain||"").toLowerCase();
+  res.innerHTML = ok
+    ? `<span class="ev-ok">✓ MATCH</span> — keccak256 of ${esc(source)} equals the on-chain hash. This is the exact evidence the verifier anchored.`
+    : `<span class="ev-bad">✗ MISMATCH</span> — keccak256 of ${esc(source)} is <span class="mono">${computed}</span>, which differs from the on-chain hash. Different bytes, or a note-hash attestation (see EVIDENCE.md).`;
+}
+document.addEventListener("click", async (e)=>{
+  const open = e.target.closest("[data-ev]"); const check = e.target.closest("[data-evcheck]"); const share = e.target.closest("[data-evshare]");
+  if (open){ const [g,m] = open.dataset.ev.split(":").map(Number); openEvidencePanel(g,m); return; }
+  if (share){ const [g,m] = share.dataset.evshare.split(":").map(Number);
+    const uri = (document.getElementById(`evuri-${g}-${m}`)||{}).value || "";
+    const link = location.origin + location.pathname + `#ev=${g}:${m}:${encodeURIComponent(uri)}`;
+    try { await navigator.clipboard.writeText(link); share.textContent = "Copied ✓"; } catch { prompt("Copy this verify link:", link); }
+    return; }
+  if (check){ const [g,m] = check.dataset.evcheck.split(":").map(Number);
+    const grant = state.grants.find(x=>x.id===g); const ms = grant && grant.milestones[m];
+    const uri = ((document.getElementById(`evuri-${g}-${m}`)||{}).value || "").trim();
+    const res = document.getElementById(`evres-${g}-${m}`);
+    if (!uri){ res.innerHTML = `<span class="ev-bad">Paste a content-addressed link first</span> (ipfs://CID or https://…), or pick the evidence file.`; return; }
+    res.textContent = "Fetching evidence…";
+    try { const bytes = await fetchEvidenceBytes(uri); saveEvidenceUri(g, m, ms.evidenceHash, uri);
+      showEvidenceVerdict(g, m, ms.evidenceHash, ethers.keccak256(bytes), uri);
+    } catch(err){ res.innerHTML = `<span class="ev-bad">Could not fetch that link</span> (${esc(err.message||err)}). Try the file picker instead — the hash check works offline too.`; }
+  }
+});
+
 async function doAction(act, g, m, btn){
   const st = $("actionStatus");
   if (!state.signer){ setStatus(st,"err","Connect a wallet first."); return; }
@@ -628,11 +713,17 @@ async function doAction(act, g, m, btn){
     if (act === "release"){ setStatus(st,"pending",`Releasing Grant #${g} milestone ${m+1} — confirm in your wallet…`); tx = await vault.releaseTranche(g, m); }
     else if (act === "refund"){ setStatus(st,"pending",`Refunding Grant #${g} milestone ${m+1} — confirm in your wallet…`); tx = await vault.refundTranche(g, m); }
     else if (act === "attest"){
-      const evidence = prompt("Evidence for this attestation (URL or note). Its keccak256 hash is stored on-chain:");
+      const evidence = prompt("Evidence for this attestation. Paste a content-addressed link (ipfs://CID or https://…) to the evidence file — its exact bytes are hashed. Or type a short note to hash the note instead:");
       if (evidence === null){ btn.disabled = false; return; }
-      const hash = ethers.keccak256(ethers.toUtf8Bytes(evidence || ("attested-" + Date.now())));
+      const ev = (evidence || "").trim();
+      let hash, hashedWhat;
+      const bytes = ev ? await fetchEvidenceBytes(ev).catch(()=>null) : null;
+      if (bytes){ hash = ethers.keccak256(bytes); hashedWhat = `the ${bytes.length} bytes fetched from your link`; }
+      else { hash = ethers.keccak256(ethers.toUtf8Bytes(ev || ("attested-" + Date.now()))); hashedWhat = "your note text (publish the evidence file content-addressed so anyone can recompute this)"; }
+      if (!confirm(`Attesting Grant #${g} milestone ${m+1}.\n\nEvidence hash (keccak256 of ${hashedWhat}):\n${hash}\n\nSend this attestation?`)){ btn.disabled = false; return; }
       setStatus(st,"pending",`Attesting Grant #${g} milestone ${m+1} — confirm in your wallet…`);
       tx = await vault.attest(g, m, hash);
+      if (bytes) saveEvidenceUri(g, m, hash, ev);
     }
     setStatus(st,"pending",`Transaction sent: <a href="${EXPLORER}/tx/${tx.hash}" target="_blank" rel="noopener">${tx.hash.slice(0,18)}… ↗</a> — waiting for confirmation…`);
     await tx.wait();

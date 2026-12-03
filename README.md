@@ -75,3 +75,12 @@ node scripts/deploy-seed.mjs
 ## License
 
 MIT
+
+## Evidence: retrievable & recomputable
+
+ATTESTATION milestones anchor an evidence hash on-chain. So the hash stays
+checkable months later, verifiers publish the evidence file
+content-addressed (e.g. an IPFS CID), the dashboard hashes the exact fetched
+bytes at attest time, and anyone can re-fetch, recompute keccak256 in the
+browser, and compare — via the **Verify evidence** panel on each attested
+milestone, or a shareable `#ev=` link. Full convention: [EVIDENCE.md](EVIDENCE.md).
